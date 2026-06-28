@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Nutzung – Moodle Plugin Manager{% endblock %}
+{% block content %}
+
+<div class="page-title">Tatsächliche Nutzung in Kursen</div>
+
+<form method="get" class="filters">
+  <select name="instance">
+    <option value="">Alle Instanzen</option>
+    {% for inst in instances %}
+    <option value="{{ inst.name }}" {% if filters.get('instance') == inst.name %}selected{% endif %}>{{ inst.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="category">
+    <option value="">Alle Kategorien</option>
+    <option value="mod" {% if filters.get('category') == 'mod' %}selected{% endif %}>Aktivitäten</option>
+    <option value="format" {% if filters.get('category') == 'format' %}selected{% endif %}>Kursformate</option>
+    <option value="qtype" {% if filters.get('category') == 'qtype' %}selected{% endif %}>Fragetypen</option>
+    <option value="block" {% if filters.get('category') == 'block' %}selected{% endif %}>Blöcke</option>
+    <option value="filter" {% if filters.get('category') == 'filter' %}selected{% endif %}>Filter</option>
+  </select>
+  <button type="submit" class="btn">Filtern</button>
+  <a href="/usage" class="btn btn-ghost">Zurücksetzen</a>
+</form>
+
+{% for cat, items in grouped.items() %}
+<div class="section">
+  <div class="section-title">{{ cat_labels.get(cat, cat) }}</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Komponente</th>
+          <th>Name</th>
+          <th>Instanz</th>
+          <th style="text-align:right">Nutzungen</th>
+          <th>Anteil</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set max_count = items[0].usage_count if items else 1 %}
+        {% for item in items %}
+        <tr>
+          <td class="mono">{{ item.component }}</td>
+          <td>{{ item.name }}</td>
+          <td style="font-size:12px;color:var(--text2)">{{ item.instance_name }}</td>
+          <td style="text-align:right;font-weight:500">{{ item.usage_count }}</td>
+          <td style="width:160px">
+            <div style="background:var(--bg3);border-radius:4px;height:6px;overflow:hidden">
+              <div style="background:var(--accent);height:100%;width:{{ (item.usage_count / max_count * 100)|int }}%"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty">Keine Nutzungsdaten vorhanden – führe das Skript mit --usage aus.</div>
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Übersicht – Moodle Plugin Manager{% endblock %}
+{% block content %}
+
+<div class="page-title">Übersicht</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="label">Instanzen gesamt</div>
+    <div class="value">{{ stats.instances_total }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Erreichbar</div>
+    <div class="value {% if stats.instances_ok == stats.instances_total %}green{% else %}yellow{% endif %}">
+      {{ stats.instances_ok }}/{{ stats.instances_total }}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Einzigartige Plugins</div>
+    <div class="value">{{ stats.unique_plugins }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Drittanbieter</div>
+    <div class="value blue">{{ stats.third_party }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Versions-Abweichungen</div>
+    <div class="value {% if stats.diverging > 0 %}yellow{% else %}green{% endif %}">{{ stats.diverging }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Letzter Scrape</div>
+    <div style="font-size:12px;color:var(--text2);margin-top:6px">
+      {{ stats.last_scrape[:16].replace('T',' ') if stats.last_scrape else '–' }}
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Instanzen</div>
+<div class="inst-grid">
+  {% for inst in instances %}
+  <div class="inst-card">
+    <div class="iname">{{ inst.name }}</div>
+    <div class="iurl">{{ inst.url }}</div>
+    <div class="imeta">
+      {% if inst.status == 'ok' %}
+        <span class="badge badge-green">OK</span>
+        <span>{{ inst.plugin_count }} Plugins</span>
+      {% else %}
+        <span class="badge badge-red">Fehler</span>
+        <span style="font-size:11px;color:var(--red)">{{ inst.error[:60] if inst.error else '' }}</span>
+      {% endif %}
+    </div>
+    <div style="font-size:11px;color:var(--text2);margin-top:6px">
+      {{ inst.last_seen[:16].replace('T',' ') }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

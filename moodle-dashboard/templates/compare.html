@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Instanzvergleich – Moodle Plugin Manager{% endblock %}
+{% block content %}
+
+<div class="page-title">Instanzvergleich</div>
+<p style="color:var(--text2);font-size:13px;margin-bottom:1.25rem">
+  {{ total }} Plugin{% if total != 1 %}s{% endif %} mit abweichenden Versionen oder fehlend in einzelnen Instanzen.
+</p>
+
+{% if plugin_matrix %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Komponente</th>
+        {% for inst in instances %}
+        <th>{{ inst.name }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in plugin_matrix %}
+      <tr>
+        <td class="mono">{{ row.component }}</td>
+        {% for inst in instances %}
+          {% set ver = row.versions.get(inst.name) %}
+          <td>
+            {% if ver is none %}
+              <span class="badge badge-red">fehlt</span>
+            {% else %}
+              {% set all_vers = row.versions.values()|list %}
+              {% set unique_vers = all_vers|unique|list %}
+              {% if unique_vers|length > 1 %}
+                <span class="badge badge-yellow">{{ ver }}</span>
+              {% else %}
+                <span class="mono">{{ ver }}</span>
+              {% endif %}
+            {% endif %}
+          </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="result-count" style="margin-top:8px">
+  <span class="badge badge-yellow">Gelb</span> = unterschiedliche Version &nbsp;
+  <span class="badge badge-red">fehlt</span> = nicht installiert
+</div>
+{% else %}
+<div class="empty">Alle Instanzen sind identisch – keine Abweichungen gefunden.</div>
+{% endif %}
+
+{% endblock %}

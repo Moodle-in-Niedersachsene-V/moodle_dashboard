@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Hauptinstanz (Uni)",
+    "url": "https://moodle.uni-example.de",
+    "token": "DEIN_API_TOKEN_HIER",
+    "timeout": 30
+  },
+  {
+    "name": "Testinstanz",
+    "url": "https://moodle-test.uni-example.de",
+    "token": "DEIN_API_TOKEN_HIER",
+    "timeout": 30
+  },
+  {
+    "name": "Weiterbildung",
+    "url": "https://wb.uni-example.de/moodle",
+    "token": "DEIN_API_TOKEN_HIER",
+    "timeout": 45
+  }
+]

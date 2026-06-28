@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Moodle Plugin Manager{% endblock %}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #0f1117;
+      --bg2:      #1a1d27;
+      --bg3:      #242736;
+      --border:   #2e3147;
+      --text:     #e2e4f0;
+      --text2:    #8b90a8;
+      --accent:   #6c8ef5;
+      --green:    #4caf7d;
+      --yellow:   #f0b429;
+      --red:      #e05252;
+      --blue:     #4aa8d8;
+      --radius:   8px;
+    }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.5; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Nav */
+    nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; gap: 2rem; height: 52px; position: sticky; top: 0; z-index: 100; }
+    nav .logo { font-weight: 600; font-size: 15px; color: var(--text); white-space: nowrap; }
+    nav .logo span { color: var(--accent); }
+    nav a { color: var(--text2); font-size: 13px; padding: 6px 10px; border-radius: var(--radius); transition: all .15s; }
+    nav a:hover, nav a.active { color: var(--text); background: var(--bg3); text-decoration: none; }
+
+    /* Layout */
+    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    .page-title { font-size: 20px; font-weight: 600; margin-bottom: 1.5rem; }
+
+    /* Stats */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
+    .stat-card .label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+    .stat-card .value { font-size: 26px; font-weight: 600; }
+    .stat-card .value.green { color: var(--green); }
+    .stat-card .value.yellow { color: var(--yellow); }
+    .stat-card .value.red { color: var(--red); }
+
+    /* Filters */
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.25rem; align-items: center; }
+    .filters input[type=text], .filters select {
+      height: 34px; padding: 0 10px; background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text); font-size: 13px; outline: none;
+    }
+    .filters input[type=text] { min-width: 200px; flex: 1; }
+    .filters input[type=text]:focus, .filters select:focus { border-color: var(--accent); }
+    .btn { height: 34px; padding: 0 14px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); cursor: pointer; font-size: 13px; font-weight: 500; }
+    .btn:hover { opacity: .85; }
+    .btn-ghost { background: var(--bg3); color: var(--text2); }
+    .btn-ghost:hover { color: var(--text); opacity: 1; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 9px 12px; font-size: 11px; font-weight: 500; color: var(--text2); background: var(--bg2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 7px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg2); }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 11px; color: var(--text2); }
+
+    /* Badges */
+    .badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; white-space: nowrap; }
+    .badge-green  { background: #1a3d2b; color: var(--green); }
+    .badge-yellow { background: #3d2e10; color: var(--yellow); }
+    .badge-red    { background: #3d1a1a; color: var(--red); }
+    .badge-blue   { background: #1a2e3d; color: var(--blue); }
+    .badge-gray   { background: var(--bg3); color: var(--text2); }
+
+    /* Instance cards */
+    .inst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+    .inst-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
+    .inst-card .iname { font-weight: 500; margin-bottom: 2px; }
+    .inst-card .iurl { font-size: 11px; color: var(--text2); margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inst-card .imeta { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--text2); }
+
+    /* Section */
+    .section { margin-bottom: 2rem; }
+    .section-title { font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+    /* Empty */
+    .empty { padding: 3rem; text-align: center; color: var(--text2); font-size: 13px; }
+
+    /* Count */
+    .result-count { font-size: 12px; color: var(--text2); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">Moodle <span>Plugin Manager</span></div>
+    <a href="/" {% if request.path == '/' %}class="active"{% endif %}>Übersicht</a>
+    <a href="/plugins" {% if request.path == '/plugins' %}class="active"{% endif %}>Plugins</a>
+    <a href="/usage" {% if request.path == '/usage' %}class="active"{% endif %}>Nutzung</a>
+    <a href="/unused" {% if request.path == '/unused' %}class="active"{% endif %}>Nicht genutzt</a>
+    <a href="/compare" {% if request.path == '/compare' %}class="active"{% endif %}>Vergleich</a>
+  </nav>
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

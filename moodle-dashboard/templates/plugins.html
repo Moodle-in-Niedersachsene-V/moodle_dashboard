@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Plugins – Moodle Plugin Manager{% endblock %}
+{% block content %}
+
+<div class="page-title">Installierte Plugins</div>
+
+<form method="get" class="filters">
+  <input type="text" name="search" placeholder="Suche (Komponente, Name…)" value="{{ filters.get('search','') }}">
+  <select name="instance">
+    <option value="">Alle Instanzen</option>
+    {% for inst in instances %}
+    <option value="{{ inst.name }}" {% if filters.get('instance') == inst.name %}selected{% endif %}>{{ inst.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="type">
+    <option value="">Alle Typen</option>
+    {% for t in types %}
+    <option value="{{ t }}" {% if filters.get('type') == t %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+  <select name="source">
+    <option value="">Alle Quellen</option>
+    <option value="standard" {% if filters.get('source') == 'standard' %}selected{% endif %}>Standard</option>
+    <option value="extension" {% if filters.get('source') == 'extension' %}selected{% endif %}>Drittanbieter</option>
+  </select>
+  <select name="enabled">
+    <option value="">Aktiviert/Deaktiviert</option>
+    <option value="true" {% if filters.get('enabled') == 'true' %}selected{% endif %}>Aktiviert</option>
+    <option value="false" {% if filters.get('enabled') == 'false' %}selected{% endif %}>Deaktiviert</option>
+  </select>
+  <button type="submit" class="btn">Filtern</button>
+  <a href="/plugins" class="btn btn-ghost">Zurücksetzen</a>
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Komponente</th>
+        <th>Name</th>
+        <th>Typ</th>
+        <th>Version</th>
+        <th>Quelle</th>
+        <th>Status</th>
+        <th>Instanz</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in plugins %}
+      <tr>
+        <td class="mono">{{ p.component }}</td>
+        <td>{{ p.name }}</td>
+        <td><span class="badge badge-gray">{{ p.type }}</span></td>
+        <td class="mono">{{ p.version or '–' }}</td>
+        <td>
+          {% if p.source == 'extension' %}
+            <span class="badge badge-blue">Drittanbieter</span>
+          {% else %}
+            <span class="badge badge-gray">Standard</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if p.enabled == 0 %}
+            <span class="badge badge-yellow">Deaktiviert</span>
+          {% else %}
+            <span class="badge badge-green">Aktiv</span>
+          {% endif %}
+        </td>
+        <td style="font-size:12px;color:var(--text2)">{{ p.instance_name }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7"><div class="empty">Keine Plugins gefunden</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="result-count">{{ plugins|length }} Plugin{% if plugins|length != 1 %}s{% endif %} angezeigt</div>
+
+{% endblock %}
